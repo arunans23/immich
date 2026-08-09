@@ -209,15 +209,21 @@
       }
     }
     const scrollTarget = assetViewerManager.gridScrollTarget?.at;
-    const scrolled = scrollTarget ? await scrollAndLoadAsset(scrollTarget) : false;
-    if (!scrolled) {
-      // if the asset is not found, scroll to the top
-      timelineManager.scrollTo(0);
-    } else if (scrollTarget) {
-      await tick();
-      focusAsset(scrollTarget);
+    try {
+      const scrolled = scrollTarget ? await scrollAndLoadAsset(scrollTarget) : false;
+      if (!scrolled) {
+        // if the asset is not found, scroll to the top
+        timelineManager.scrollTo(0);
+      } else if (scrollTarget) {
+        await tick();
+        focusAsset(scrollTarget);
+      }
+    } finally {
+      // Always reveal the grid again, even if scrolling/loading the target asset failed -
+      // otherwise the timeline stays `invisible` (and thus unclickable) forever after
+      // navigating back from the asset viewer.
+      invisible = false;
     }
-    invisible = false;
   };
 
   // note: only modified once in afterNavigate()
